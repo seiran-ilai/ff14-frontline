@@ -380,9 +380,10 @@ const READ=[
 ]}
 ];
 function readHTML(){
-  const row=([n,src,txt])=>`<li>${stChip(n)}${src||txt?`<span class="rd__t">${src?`<small>${esc(src)}</small>`:""}${esc(txt)}</span>`:""}</li>`;
+  const row=([n,src,txt])=>{const v=DATA.status[n];if(!v)return `<li class="rdc"><span class="rdc__b"><b>${esc(n)}</b>${txt?`<span class="rdc__t">${esc(txt)}</span>`:""}</span></li>`;
+    return `<li class="rdc rdc--${isBad(n)?"bad":"good"}" data-st="${esc(n)}" tabindex="0">${stIcon(n,true)}<span class="rdc__b"><b>${esc(n)}</b>${src?`<small>${esc(src)}</small>`:""}${txt?`<span class="rdc__t">${esc(txt)}</span>`:""}</span></li>`};
   return `<div class="rd__tabs" role="tablist">${READ.map((g,i)=>`<button type="button" role="tab" class="rd__tab rd__tab--${g.cls}" data-rd="${g.id}" aria-selected="${i===0}">${esc(g.t)}</button>`).join("")}</div>
-  ${READ.map((g,i)=>`<div class="rd__p" data-rdp="${g.id}"${i?" hidden":""}><p class="rd__sub">${esc(g.sub)}</p>${g.lv.map((l,k)=>`<div class="rd__lv" style="--k:var(--${l.c})"><h4><span>${k+1}</span>${esc(l.h)}</h4><ul class="${l.items[0][1]?"":"rd__chips"}">${l.items.map(row).join("")}</ul>${l.note?`<p class="rd__note">${esc(l.note)}</p>`:""}</div>`).join("")}</div>`).join("")}
+  ${READ.map((g,i)=>`<div class="rd__p" data-rdp="${g.id}"${i?" hidden":""}><p class="rd__sub">${esc(g.sub)}</p>${g.lv.map((l,k)=>`<div class="rd__lv" style="--k:var(--${l.c})"><h4><span>${k+1}</span>${esc(l.h)}</h4><ul class="rd__g${l.items[0][1]||l.items[0][2]?"":" rd__g--mini"}">${l.items.map(row).join("")}</ul>${l.note?`<p class="rd__note">${esc(l.note)}</p>`:""}</div>`).join("")}</div>`).join("")}
   <p class="rd__foot">點圖示可以看狀態說明。依技能說明整理，實際效果以遊戲內為準。</p>`;
 }
 /* ---------- 畫面 ---------- */
