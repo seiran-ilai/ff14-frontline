@@ -8,14 +8,14 @@ const MAPS=[
 // kind: win = counts wins, play = counts matches, none = no estimate
 const ACH=[
  {id:'sr_win',map:1,kind:'win',t:'塵封秘岩勝場',n:'秘岩戰役、英雄武勳',u:'勝',tiers:[[1,'野戰指揮官盔帽'],[10,'野戰指揮官筒靴'],[30,'野戰指揮官手套'],[50,'野戰指揮官工作褲'],[100,'野戰指揮官外套'],[300,'']],tip:'野戰指揮官套裝五件都來自這個系列。'},
- {id:'sr_tome',map:1,kind:'none',t:'塵封秘岩佔領石文',n:'解密塵封之謎',u:'塊',tiers:[[1,''],[30,''],[100,''],[300,'稱號'],[500,'']]},
- {id:'fg_win',map:2,kind:'win',t:'榮譽野勝場',n:'榮譽之戰',u:'勝',tiers:[[1,''],[10,''],[30,''],[50,''],[100,'浮空系統'],[300,'稱號']],tip:'100 勝可拿到坐騎「浮空系統」。'},
- {id:'oh_win',map:3,kind:'win',t:'昂薩哈凱爾勝場',n:'那達慕勇士',u:'勝',tiers:[[1,''],[10,''],[30,''],[50,''],[100,'建築7號'],[300,'稱號']],tip:'100 勝可拿到坐騎「建築7號」。'},
- {id:'fl_win',map:-1,kind:'win',t:'紛爭前線勝場',n:'常在戰場',u:'勝',tiers:[[1,''],[10,''],[30,''],[50,''],[100,'護送系統'],[300,'稱號']],tip:'每日輪替的紛爭前線勝場，100 勝可拿到坐騎「護送系統」。'},
- {id:'gc_win',map:-1,kind:'win',t:'所屬軍團勝場',n:'',u:'勝',tiers:[[1,''],[30,''],[50,''],[100,'戰馬'],[300,'稱號'],[1000,'']],tip:'黑渦團、雙蛇黨、不滅隊各自計算，切換軍團會分別記錄。100 勝可拿到該軍團的戰馬：黑渦戰馬、雙蛇戰馬、不滅戰馬。'},
+ {id:'sr_tome',map:1,kind:'none',t:'塵封秘岩佔領石文',n:'解密塵封之謎',u:'塊',tiers:[[1,''],[30,''],[100,''],[300,'稱號「塵謎守護者」'],[500,'']]},
+ {id:'fg_win',map:2,kind:'win',t:'榮譽野勝場',n:'榮譽之戰',u:'勝',tiers:[[1,''],[10,''],[30,''],[50,''],[100,'浮空系統'],[300,'稱號「榮譽騎士」']],tip:'100 勝可拿到坐騎「浮空系統」。'},
+ {id:'oh_win',map:3,kind:'win',t:'昂薩哈凱爾勝場',n:'那達慕勇士',u:'勝',tiers:[[1,''],[10,''],[30,''],[50,''],[100,'建築7號'],[300,'稱號「百戰鍛鑄」']],tip:'100 勝可拿到坐騎「建築7號」。'},
+ {id:'fl_win',map:-1,kind:'win',t:'紛爭前線勝場',n:'常在戰場',u:'勝',tiers:[[1,''],[10,''],[30,''],[50,''],[100,'護送系統'],[300,'稱號「先鋒」']],tip:'每日輪替的紛爭前線勝場，100 勝可拿到坐騎「護送系統」。'},
+ {id:'gc_win',map:-1,kind:'win',t:'所屬軍團勝場',n:'',u:'勝',tiers:[[1,''],[30,''],[50,''],[100,'戰馬'],[300,'先驅者'],[1000,'']],tip:'黑渦團、雙蛇黨、不滅隊各自計算，切換軍團會分別記錄。100 勝可拿到該軍團的戰馬：黑渦戰馬、雙蛇戰馬、不滅戰馬；300 勝可拿到稱號：黑渦團「碧海先驅者」、雙蛇黨「密林先驅者」、不滅隊「黃沙先驅者」。'},
  {id:'bel',map:-1,kind:'win',t:'三軍合計勝場',n:'英雄凱旋、霸者凱旋',u:'勝',tiers:[[200,'騎乘系統'],[300,'']],tip:'200 勝可拿到坐騎「騎乘系統」。'},
- {id:'fl_join',map:-1,kind:'play',t:'參加場數',n:'紛爭不斷',u:'場',tiers:[[1,''],[30,''],[50,''],[100,''],[300,'稱號'],[1000,'']]},
- {id:'fl_kill',map:-1,kind:'none',t:'擊倒敵人',n:'戰果輝煌',u:'人',tiers:[[1,''],[100,''],[500,''],[1000,'稱號'],[5000,'稱號']]}
+ {id:'fl_join',map:-1,kind:'play',t:'參加場數',n:'紛爭不斷',u:'場',tiers:[[1,''],[30,''],[50,''],[100,''],[300,'稱號「前線先驅者」'],[1000,'']]},
+ {id:'fl_kill',map:-1,kind:'none',t:'擊倒敵人',n:'戰果輝煌',u:'人',tiers:[[1,''],[100,''],[500,''],[1000,'稱號「主宰」'],[5000,'稱號「大慈大悲」']]}
 ];
 const DAY=864e5,H=36e5,TZ=8*H,D0=Date.UTC(2026,11,17)/DAY,I0=2;
 const idxOf=d=>(((I0+d-D0)%4)+4)%4, mapOf=d=>MAPS[idxOf(d)];
@@ -108,16 +108,18 @@ function headers(){
   const cur=curDay();
   MAPS.forEach((m,i)=>{const d=nthOccur(i,1);$('h-'+i).textContent=d===cur?'今天開放':`下次 ${fmtW(d)}・${d-cur} 天後`});
 }
+const GC_TITLE={黑渦團:'碧海先驅者',雙蛇黨:'密林先驅者',不滅隊:'黃沙先驅者'};
+const gcLabel=x=>x==='戰馬'?S.gc.slice(0,2)+'戰馬':x==='先驅者'?`稱號「${GC_TITLE[S.gc]}」`:x;
 function calcAch(a){
   const v=Math.max(0,+S.ach[key(a)]||0);
   const nx=a.tiers.find(t=>v<t[0]),prev=[...a.tiers].reverse().find(t=>v>=t[0]);
   const lo=prev?prev[0]:0,hi=nx?nx[0]:lo;
   $('m-'+a.id).style.width=(nx?Math.min(100,(v-lo)/(hi-lo)*100):100)+'%';
-  $('t-'+a.id).innerHTML=a.tiers.map(t=>`<span class="${v>=t[0]?'ok':t===nx?'nx':''}">${v>=t[0]?'✓ ':''}${num(t[0])}${t[1]?` <em>${t[1]==='戰馬'?S.gc.slice(0,2)+'戰馬':t[1]}</em>`:''}</span>`).join('');
+  $('t-'+a.id).innerHTML=a.tiers.map(t=>`<span class="${v>=t[0]?'ok':t===nx?'nx':''}">${v>=t[0]?'✓ ':''}${num(t[0])}${t[1]?` <em>${gcLabel(t[1])}</em>`:''}</span>`).join('');
   const e=$('e-'+a.id);
   if(S.ach[key(a)]===''||S.ach[key(a)]==null){e.textContent='填入目前的數字，就會算出下一階還差多少和預估日期。';return}
   if(!nx){e.innerHTML='<strong>這個系列全部完成！</strong>';return}
-  const r=nx[0]-v,label=nx[1]?`（${nx[1]==='戰馬'?S.gc.slice(0,2)+'戰馬':nx[1]}）`:'';
+  const r=nx[0]-v,label=nx[1]?`（${gcLabel(nx[1])}）`:'';
   let s=`下一階 ${num(nx[0])} ${a.u}${label}，還差 <strong>${num(r)}</strong> ${a.u}`;
   const per=Math.max(1,+S.perDay||1),rate=Math.min(100,Math.max(1,+S.rate||1))/100;
   if(a.kind!=='none'){
