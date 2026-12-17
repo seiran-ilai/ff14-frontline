@@ -154,6 +154,73 @@ function starter(j){
 }
 
 function jobHead(j){return `<h2 class="jh"><img src="job/${j.id}.png" alt="" width="56" height="56"><span>${j.name}<small>${ROLE_NAME[j.role]}・${j.action.length} 個專用技能</small></span></h2>`}
+
+/* ---------- 爆發連招（依技能說明推算） ---------- */
+function potency(a){
+  let mx=0;
+  for(const m of a.d.matchAll(/威力：([\d,]+)(?:[∼~～]([\d,]+))?/g)){const v=+(m[2]||m[1]).replace(/,/g,"");if(v>mx)mx=v}
+  return mx;
+}
+function secs(txt){const m=txt.match(/持續時間：(\d+)秒/);return m?m[1]+" 秒":""}
+const CC_WORD=["眩暈","束縛","加重","沉默","睡眠","凍結","無法防禦","恐慌","誘惑","踉蹌"];
+function explain(a,kind){
+  const d=a.d,out=[];
+  const cc=CC_WORD.filter(w=>d.includes(w));
+  if(kind==="cc"&&cc.length){
+    const why=cc.includes("眩暈")||cc.includes("睡眠")||cc.includes("凍結")?"敵人不能動也不能按技能":cc.includes("無法防禦")?"敵人沒辦法按防禦減傷":cc.includes("沉默")?"敵人不能放魔法":"敵人跑不掉";
+    out.push(`讓敵人陷入${cc.join("、")}，${why}`);
+  }
+  let m;
+  if((m=d.match(/目標所受傷害提高(\d+)%/)))out.push(`讓敵人受到的傷害提高 ${m[1]}%`);
+  if((m=d.match(/(?:自身|自身與周圍隊員|隊員)?[^，\n]{0,6}攻擊(?:所)?造成的傷害提高(\d+)%/)))out.push(`讓自己的攻擊傷害提高 ${m[1]}%`);
+  if(/直接令目標變為無法戰鬥/.test(d)){const h=d.match(/HP低於(\d+)%/);out.push(`敵人 HP 低於 ${h?h[1]:"一定"}% 時直接擊倒`)}
+  const pw=potency(a);if(pw)out.push(`威力 ${pw.toLocaleString("en-US")}`);
+  if(/衝向|躍向|移動到/.test(d))out.push("會衝到敵人身邊");
+  return out.join("；");
+}
+function burstPlan(j){
+  const M=byName(j),used=new Set(),steps=[];
+  const hot=[...j.action].filter(a=>!a.nh);
+  // 只接「這招用完就會變成」的下一招（三印自在這類要先開狀態的不算）
+  const followers=a=>j.edges.filter(e=>e[0]===a.n&&e[2]!=="連擊").map(e=>M[e[1]]).filter(f=>f&&(a.d.includes(`發動後變為${f.n}`)||a.d.includes(`${f.n}預備`)));
+  function add(a,phase,kind,note){
+    if(!a||used.has(a.n))return;used.add(a.n);
+    steps.push({a,phase,text:explain(a,kind),note});
+    followers(a).forEach(f=>{
+      const m=a.d.match(new RegExp("([^，。\\n、：]{2,10}?)(?:連擊)?變為"+rx(f.n)));
+      const btn=m&&!/該技能|發動後/.test(m[1])?m[1].replace(/^持續時間內，?/,""):"";
+      add(f,"接續",kind==="cc"?"atk":kind,btn&&btn!==a.n?`上一招按完後，「${btn}」那顆按鈕會變成這招，接著按`:"上一招按完後，同一顆按鈕會變成這招，接著按");
+    });
+  }
+  const isAtk=a=>potency(a)>0;
+  // 1. 控制：先讓敵人不能動、不能防禦
+  hot.filter(a=>a.f.includes("控制")&&/眩暈|睡眠|凍結|無法防禦|束縛|加重/.test(a.d)).sort((x,y)=>(/眩暈|無法防禦/.test(y.d))-(/眩暈|無法防禦/.test(x.d))).slice(0,2).forEach(a=>add(a,"控制","cc"));
+  // 2. 易傷：讓敵人吃更多傷害
+  hot.filter(a=>a.f.includes("易傷")).forEach(a=>add(a,"易傷","debuff"));
+  // 3. 增傷：先開自己的增傷
+  hot.filter(a=>a.f.includes("增傷")).forEach(a=>add(a,"增傷","buff"));
+  // 4. 輸出：威力由高到低
+  hot.filter(a=>isAtk(a)&&!a.f.includes("斬殺")).sort((x,y)=>potency(y)-potency(x)).slice(0,3).forEach(a=>add(a,"輸出","atk"));
+  // 5. 收尾：斬殺
+  [...hot,...j.lb].filter(a=>a.f.includes("斬殺")).forEach(a=>add(a,"收尾","atk"));
+  // 6. PvP 職能技能（有帶才有）
+  const role=j.role_actions.filter(a=>a.f.includes("易傷")||a.f.includes("增傷"));
+  const lb=j.lb.filter(a=>!a.nh&&!used.has(a.n));
+  return {steps,role,lb};
+}
+const PHASE_CLASS={"控制":"cc","易傷":"up","增傷":"up","輸出":"aoe","收尾":"inv","接續":"move"};
+function burstHTML(j){
+  const {steps,role,lb}=burstPlan(j);
+  if(!steps.length)return "";
+  const row=(a,i,phase,text,note)=>`<li><span class="no">${i}</span>${skIcon(a,40)}<div><div class="bh"><span class="fn fn--${PHASE_CLASS[phase]||"aoe"}" aria-pressed="true">${phase}</span><a href="#sk-${j.id}-${esc(a.n)}"><b>${esc(a.n)}</b></a></div><p>${esc(text||"")}</p>${note?`<p class="note">${esc(note)}</p>`:""}</div></li>`;
+  let i=0;
+  return `<section class="burst"><h3>爆發連招（參考）</h3>
+  <p class="warn">依技能說明自動推算的順序：<b>先控制 → 讓敵人易傷 → 開增傷 → 用威力最高的招式輸出 → 斬殺收尾</b>。沒有經過實戰驗證，也沒算冷卻和距離，實際打的時候要看狀況調整。</p>
+  <ol>${steps.map(s=>row(s.a,++i,s.phase,s.text,s.note)).join("")}</ol>
+  ${lb.length?`<p class="extra"><b>極限槽滿了的話</b>：${lb.map(a=>`<a href="#sk-${j.id}-${esc(a.n)}">${esc(a.n)}</a>（${esc(explain(a,"cc")||"極限技")}）`).join("、")}</p>`:""}
+  ${role.length?`<p class="extra"><b>紛爭前線有帶 PvP 職能技能的話</b>，可以在第 1 步之後加上：${role.map(a=>`${esc(a.n)}（${esc(explain(a,"debuff"))}）`).join("、")}</p>`:""}
+  </section>`;
+}
 /* ---------- 畫面 ---------- */
 function renderPicker(){
   $("roles").innerHTML=ROLES.map(([r,n])=>`<button type="button" data-r="${r}" style="--c:var(--${r})" aria-pressed="${role===r}">${n}</button>`).join("");
@@ -180,7 +247,7 @@ function render(){
     h+=show.map(j=>{
       const body=section("專用技能","",j.action,j)+section("極限技","極限槽滿了才能用",j.lb,j,true)+section("PvP 專用職能技能","只有紛爭前線、烈羽爭鋒能用，每個職能從三招裡選一招帶",j.role_actions,j);
       if(!body)return "";
-      return `<section class="job" id="job-${j.id}" style="--c:var(--${j.role})">${jobHead(j)}${job&&!q?starter(j):""}${body}${stGrid([...j.action,...j.lb,...j.role_actions])}</section>`;
+      return `<section class="job" id="job-${j.id}" style="--c:var(--${j.role})">${jobHead(j)}${job&&!q?starter(j)+burstHTML(j):""}${body}${stGrid([...j.action,...j.lb,...j.role_actions])}</section>`;
     }).join("");
     const com=section("共通技能","每個職業都有",DATA.common,null)+stGrid(DATA.common);
     if(com)h+=`<section class="job" style="--c:var(--mute)"><h2 class="jh"><span>全職業共通<small>每個職業都有的技能</small></span></h2>${com}</section>`;
