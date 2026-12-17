@@ -184,3 +184,22 @@ a[data-tip]{cursor:pointer}
 .burst li.opt{border-style:dashed;border-color:color-mix(in srgb,var(--team) 60%,var(--line))}
 .opt__tag{font-size:11.5px;font-weight:700;color:var(--team);border:1px dashed var(--team);border-radius:99px;padding:0 8px}
 .burst li.opt .note{color:var(--team)}
+/* 群體／單體 */
+.rc{--k:var(--mute);display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:6px;background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k);vertical-align:2px;white-space:nowrap}
+.rc--aoe{--k:#d9480f;background:#d9480f;color:#fff}.rc--cc{--k:#1c7ed6;background:color-mix(in srgb,#1c7ed6 16%,transparent)}.rc--team{--k:var(--team)}.rc--self{--k:var(--self)}
+.rcf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0}
+.rcf button{min-height:30px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.rcf button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.rcf__leg{margin-left:auto;font-size:12px;color:var(--mute)}.rcf__leg .rc{margin-left:4px}
+.burst[data-show="群體"] li[data-reach="單體"],.burst[data-show="單體"] li[data-reach="群體"]{opacity:.28}
+.burst h4{font-size:15px;margin:16px 0 0}
+.burst h4.lbh{color:var(--inv)}
+.burst li.lbs{border-color:var(--inv);background:color-mix(in srgb,var(--inv) 6%,var(--paper))}
+/* 按鈕變化 */
+.chg{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--move) 9%,transparent);font-size:13px}
+.chg>b{color:var(--move);font-size:12.5px}
+.chg__p{display:inline-flex;align-items:center;gap:4px}
+.chg__p span,.chg__p a{display:inline-flex;align-items:center;gap:4px;color:var(--ink);text-decoration:none;font-weight:700}
+.chg__p i{font-style:normal;color:var(--move)}
+.chg .ski{width:22px;height:22px;border-radius:5px}
+@media(max-width:640px){.rcf__leg{margin-left:0;width:100%}}
