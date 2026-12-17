@@ -214,3 +214,17 @@ a[data-tip]{cursor:pointer}
 .pop--sheet .pop__h{padding-right:44px}
 .burst li>span[data-tip]{flex:none}
 .pop__h{align-items:flex-start}
+/* 首頁提示 */
+.hello{margin:18px 0;padding:16px 18px;border:1px dashed var(--line);border-radius:var(--r);background:var(--paper);font-size:15px}
+.hello p{margin:0}.hello p+p{margin-top:8px;color:var(--mute);font-size:14px}
+.sum .clear+.clear{margin-left:6px}
+@media(max-width:640px){
+  .jg__l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .jt{padding-left:5px}
+  .cn{min-height:30px}
+  .top p{font-size:13px}
+}
+.sk header,.pop__h{align-items:flex-start}
+.skh,.pop__h>div{display:flex;flex-wrap:wrap;align-items:center;column-gap:2px}
+.skh>.meta,.pop__h>div>.meta{flex-basis:100%}
+.skh>.rc,.pop__h .rc{align-self:center;margin:0 0 4px 6px}
