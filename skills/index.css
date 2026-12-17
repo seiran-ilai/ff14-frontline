@@ -228,3 +228,25 @@ a[data-tip]{cursor:pointer}
 .skh,.pop__h>div{display:flex;flex-wrap:wrap;align-items:center;column-gap:2px}
 .skh>.meta,.pop__h>div>.meta{flex-basis:100%}
 .skh>.rc,.pop__h .rc{align-self:center;margin:0 0 4px 6px}
+/* 看狀態決定打不打 */
+.rd{margin-top:10px}
+.rd summary::before{content:"!";background:var(--inv)}
+.rd__tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.rd__tab{--k:var(--mute);min-height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--k);background:transparent;color:var(--k);font-weight:700;font-size:14px;cursor:pointer}
+.rd__tab--bad{--k:#c92a2a}.rd__tab--good{--k:#2b8a3e}.rd__tab--warn{--k:#d9480f}
+.rd__tab[aria-selected=true]{background:var(--k);color:#fff}
+.rd__sub{margin:6px 0 0;color:var(--mute);font-size:13px}
+.rd__lv{margin-top:14px;border-left:4px solid var(--k);padding:2px 0 2px 12px}
+.rd__lv h4{margin:0;font-size:15.5px;display:flex;align-items:center;gap:8px;color:var(--k)}
+.rd__lv h4 span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--k);color:#fff;font-size:12px;flex:none}
+.rd__lv ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.rd__lv li{margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rd__lv li .st{flex:none}
+.rd__t{flex:1;min-width:180px;font-size:14px}
+.rd__t small{display:block;color:var(--mute);font-size:12px}
+.rd__chips{display:flex!important;flex-wrap:wrap;gap:6px!important}
+.rd__note{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.rd__foot{margin:14px 0 4px;font-size:12.5px;color:var(--mute)}
+@media(max-width:640px){.rd__tab{flex:1 1 100%;min-height:34px}.rd__lv{padding-left:9px}.rd__lv li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;align-items:start}.rd__lv li .st{max-width:118px;font-size:12.5px}.rd__t{min-width:0;font-size:13px;line-height:1.45}.rd__chips li{display:block}}
+.rd__lv li .st{min-width:150px}
+@media(max-width:640px){.rd__lv li .st{min-width:0}}
