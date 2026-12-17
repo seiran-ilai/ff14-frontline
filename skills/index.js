@@ -379,9 +379,19 @@ const READ=[
   {h:"你的攻擊變弱：先別放大招",c:"def",items:[["武裝削弱","遠程魔法職能技能","傷害與治療 -33%"],["恐懼咆哮","龍騎士","打那個龍騎士傷害 -50%，換人打"],["群山隆起","戰士","傷害 -10%"]]}
 ]}
 ];
-function readHTML(){
-  const row=([n,src,txt])=>{const v=DATA.status[n];if(!v)return `<li class="rdc"><span class="rdc__b"><b>${esc(n)}</b>${txt?`<span class="rdc__t">${esc(txt)}</span>`:""}</span></li>`;
+const rdRow=([n,src,txt])=>{const v=DATA.status[n];if(!v)return `<li class="rdc"><span class="rdc__b"><b>${esc(n)}</b>${txt?`<span class="rdc__t">${esc(txt)}</span>`:""}</span></li>`;
     return `<li class="rdc rdc--${isBad(n)?"bad":"good"}" data-st="${esc(n)}" tabindex="0">${stIcon(n,true)}<span class="rdc__b"><b>${esc(n)}</b>${src?`<small>${esc(src)}</small>`:""}${txt?`<span class="rdc__t">${esc(txt)}</span>`:""}</span></li>`};
+function srcJob(src,name){return (src||"").split("／").some(p=>p.split("・")[0].replace(/極限技$/,"")===name)}
+const CTR_EXTRA={summoner:[["龍神附體","召喚士極限技","巴哈姆特出場先放百萬火光（範圍 20000），之後專打 30 米內 HP 最低的人。血少的先退開"],["鳳凰附體","召喚士極限技","鳳凰會幫他的隊友持續回血；被煉獄之炎打中，你的傷害 -50%（6 秒），先別放大招"]]};
+function counterHTML(j){
+  const pick=(ids,skip)=>{const seen=new Set(),out=[];READ.filter(g=>ids.includes(g.id)).forEach(g=>g.lv.forEach(l=>{if(skip&&l.h.startsWith(skip))return;l.items.forEach(it=>{if(srcJob(it[1],j.name)&&!seen.has(it[0])){seen.add(it[0]);out.push(it)}})}));return out};
+  const stop=pick(["stop"]),hurt=[...pick(["self","go"],"如果你是"),...(CTR_EXTRA[j.id]||[])];
+  if(!stop.length&&!hurt.length)return "";
+  const blk=(t,c,l)=>l.length?`<div class="rd__lv" style="--k:var(--${c})"><h4>${t}</h4><ul class="rd__g">${l.map(rdRow).join("")}</ul></div>`:"";
+  return `<details class="ctr" open><summary>怎麼對付${esc(j.name)}<small>遇到敵方${esc(j.name)}時看這裡</small></summary>${blk(`看到他身上有這些：先別打`,"inv",stop)}${blk(`他會讓你吃到這些：小心`,"cc",hurt)}<p class="rd__note">完整的判斷方式在上面的「看狀態決定打不打」。</p></details>`;
+}
+function readHTML(){
+  const row=rdRow;
   return `<div class="rd__tabs" role="tablist">${READ.map((g,i)=>`<button type="button" role="tab" class="rd__tab rd__tab--${g.cls}" data-rd="${g.id}" aria-selected="${i===0}">${esc(g.t)}</button>`).join("")}</div>
   ${READ.map((g,i)=>`<div class="rd__p" data-rdp="${g.id}"${i?" hidden":""}><p class="rd__sub">${esc(g.sub)}</p>${g.lv.map((l,k)=>`<div class="rd__lv" style="--k:var(--${l.c})"><h4><span>${k+1}</span>${esc(l.h)}</h4><ul class="rd__g${l.items[0][1]||l.items[0][2]?"":" rd__g--mini"}">${l.items.map(row).join("")}</ul>${l.note?`<p class="rd__note">${esc(l.note)}</p>`:""}</div>`).join("")}</div>`).join("")}
   <p class="rd__foot">點圖示可以看狀態說明。依技能說明整理，實際效果以遊戲內為準。</p>`;
@@ -418,7 +428,7 @@ function render(){
     h+=show.map(j=>{
       const body=section("專用技能","",j.action,j)+section("極限技","極限槽滿了才能用",j.lb,j,true)+section("PvP 專用職能技能","只有紛爭前線、烈羽爭鋒能用，每個職能從三招裡選一招帶",j.role_actions,j);
       if(!body)return "";
-      return `<section class="job" id="job-${j.id}" style="--c:var(--${j.role})">${jobHead(j)}${job&&!q?starter(j)+burstHTML(j):""}${body}${stGrid([...j.action,...j.lb,...j.role_actions])}</section>`;
+      return `<section class="job" id="job-${j.id}" style="--c:var(--${j.role})">${jobHead(j)}${job&&!q?starter(j)+burstHTML(j)+counterHTML(j):""}${body}${stGrid([...j.action,...j.lb,...j.role_actions])}</section>`;
     }).join("");
     h+=commonHTML();
   }

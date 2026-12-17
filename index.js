@@ -96,6 +96,7 @@ const achHTML=a=>`<div class="ach" data-a="${a.id}">
 $('cards').innerHTML=MAPS.map((m,i)=>{const list=ACH.filter(a=>a.map===i);
   return `<article class="mc" style="--c:${m.c}"><header><h3>${m.mode}・${m.name}</h3><span id="h-${i}"></span></header><div class="body">
   <button type="button" class="mapthumb" data-map="${i}" aria-label="放大${m.name}小地圖"><img src="maps/${i}.webp" alt="${m.name}小地圖" loading="lazy"><span>點一下放大</span></button>
+  <a class="maprule" href="guide/#map-${i}">看完整玩法 →</a>
   ${list.length?list.map(achHTML).join(''):'<p class="none">這張圖沒有地圖限定的勝場成就，打這張圖的勝場會算進下方的一般成就。</p>'}
   <label class="nl">我的筆記<textarea id="n-${i}" maxlength="3000" placeholder="例如：開場先往哪裡走、適合帶的職業、要注意的時間點"></textarea></label>
   </div></article>`}).join('');
