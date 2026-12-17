@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FF14 紛爭前線輪替日曆</title>
+<meta name="description" content="FF14 紛爭前線地圖輪替日曆：目前地圖、換圖倒數、月曆、地圖成就進度與筆記、PvP 系列賽每天要打幾場計算。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+<header class="wrap">
+  <div class="top">
+    <div>
+      <h1>紛爭前線地圖輪替</h1>
+      <p>每天台灣時間 23:00 換圖，所有時間都以台灣時間（UTC+8）顯示</p>
+    </div>
+    <span id="sync">進度載入中…</span>
+  </div>
+  <nav class="scroll navrow">
+    <a href="#calendar">月曆</a><a href="#series">系列賽計算</a><a href="#maps">地圖成就與筆記</a><a href="#general">一般成就</a>
+  </nav>
+</header>
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">現在開放</span>
+      <h2 id="nowName"></h2>
+      <div class="mode" id="nowMode"></div>
+      <p class="desc" id="nowDesc"></p>
+    </div>
+    <div class="clock">
+      <small>距離換圖</small>
+      <b id="count">--:--:--</b>
+      <span id="nextTxt"></span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap strip" id="strip" aria-label="接下來七天"></div>
+
+<section class="sec wrap" id="calendar">
+  <div class="bar">
+    <h3 id="month"></h3>
+    <div class="nav">
+      <button id="prev" aria-label="上個月">‹</button>
+      <button id="today">本月</button>
+      <button id="nextM" aria-label="下個月">›</button>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <p class="note">格子裡的地圖是「當天」開放的地圖，也就是從前一天 23:00 到當天 23:00。輪替順序依 陣地戰 → 爭奪戰 → 碎冰戰 → 競爭戰 循環，以 12/16 23:00 – 12/17 23:00 為碎冰戰推算；如果官方調整順序或加開活動，日期會對不上。</p>
+</section>
+
+<section class="sec wrap" id="series">
+  <h2>系列賽（星里路標）計算</h2>
+  <p class="lead">打任何 PvP 都會累積系列賽經驗，賽季限定獎勵在 25 級拿完。在「對戰資料 → 系列賽報酬確認」看目前等級和經驗，填進來，再填賽季結束日，就會算出每天要打幾場才能在賽季結束前到 25 級、拿完所有賽季獎勵。</p>
+  <div class="sgrid">
+    <div class="sin">
+      <label>目前系列賽等級<input type="number" id="sLv" min="1" max="99" inputmode="numeric"></label>
+      <label>本級已累積的經驗<input type="number" id="sExp" min="0" step="100" inputmode="numeric"></label>
+      <label>紛爭前線通常拿第幾名<select id="sPlace"><option value="1500">第 1 名（1,500）</option><option value="1250">平均／第 2 名（1,250）</option><option value="1000">第 3 名（1,000）</option></select></label>
+      <label class="ck"><input type="checkbox" id="sDaily">每天都打「每日挑戰：紛爭前線」（+1,500）</label>
+      <label>賽季結束日（下個大版本更新那天）<input type="date" id="sEnd"></label>
+    </div>
+    <div>
+      <div class="big">
+        <div><small>目前累積經驗</small><b id="sTot">0</b><span>到 25 級共需 108,000</span></div>
+        <div><small>升到下一級還差</small><b id="sNext">0</b><span id="sNextSub"></span></div>
+        <div><small id="s30L">到 25 級還差</small><b id="s30">0</b><span id="s30Sub"></span></div>
+      </div>
+      <div class="sbar" aria-label="到 25 級的經驗進度"><div class="meter"><i id="sBar"></i></div><span id="sPct">0%</span></div>
+      <div class="goals" id="goals"></div>
+    </div>
+  </div>
+  <p class="note">每級所需經驗：2–5 級 2,000、6–10 級 3,000、11–15 級 4,000、16–20 級 5,500、21–25 級 7,500，到 25 級累計 108,000。紛爭前線每場第 1 名 1,500、第 2 名 1,250、第 3 名 1,000，「每日挑戰：紛爭前線」每天第一場另加 1,500。軍團連續拿第 3 名時每次再加 10%（最多 50%，拿第 1 名後重置），這個加成沒有算進來，所以實際場數可能更少。數值依國際版整理，繁中版若有不同請以遊戲內為準。</p>
+</section>
+
+<section class="sec wrap" id="maps">
+  <h2>地圖成就與筆記</h2>
+  <p class="lead">在成就視窗查看目前進度，把數字填進來，就會算出下一階還差多少、大概哪天能拿到。地圖限定的成就只在那張圖開放的日子才算，所以預估日期會跳過其他地圖的日子。</p>
+  <div class="plan">
+    <label>成就預估：每天打幾場<input type="number" id="perDay" min="1" max="50" inputmode="numeric"></label>
+    <label>預估勝率（%）<input type="number" id="rate" min="1" max="100" inputmode="numeric"></label>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="sec wrap" id="general">
+  <h2>一般紛爭前線成就</h2>
+  <p class="lead">這些成就不限地圖，每天打都算。</p>
+  <div class="cards" id="gcards"></div>
+</section>
+
+<footer class="wrap" id="foot">進度和筆記只存在你目前使用的瀏覽器裡，不會上傳到任何地方；換瀏覽器、換裝置或清除瀏覽器資料後會看不到。</footer>
+
+<script src="index.js"></script>
+</body>
+</html>
