@@ -38,7 +38,7 @@ function kw(text){
 }
 function stIcon(n,big){const v=DATA.status[n];return v?`<img src="icons/${v[0]}.png" alt="" width="${big?36:24}" height="${big?48:32}" loading="lazy">`:""}
 function isBad(n){const v=DATA.status[n];return v&&v[1]===2}
-function stChip(n){const v=DATA.status[n];if(!v)return esc(n);return `<span class="st st--${isBad(n)?"bad":"good"}" title="${esc(n+"："+v[2])}">${stIcon(n)}${hlq(esc(n))}</span>`}
+function stChip(n){const v=DATA.status[n];if(!v)return esc(n);return `<span class="st st--${isBad(n)?"bad":"good"}" data-st="${esc(n)}">${stIcon(n)}${hlq(esc(n))}</span>`}
 function skIcon(a,size){return a.i?`<img class="ski" src="skill/${a.i}" alt="" width="${size}" height="${size}" loading="lazy">`:`<span class="ski ski--none" style="width:${size}px;height:${size}px"></span>`}
 
 /* ---------- 說明文字分段 ---------- */
@@ -50,6 +50,7 @@ function fmtDesc(a){
     let m;
     if((m=l.match(PILL))&&out.length){out[out.length-1].pills.push(`${m[1].replace("時間","")} ${m[2]}`);continue}
     if((m=l.match(/^(.*威力)：(.+)$/))){out.push({cls:"pow",h:`<span class="lab">${esc(m[1])}</span><b>${hlq(esc(m[2]))}</b>`,pills:[]});continue}
+    if(/狀態下無法發動|無法對NPC|對NPC目標.*無效|時無效$/.test(l)){out.push({cls:"cond",h:`<span class="lab">限制</span>${hlq(esc(l))}`,pills:[]});continue}
     if((m=l.match(/^(發動條件|連擊條件)：(.+)$/))){out.push({cls:"cond",h:`<span class="lab">${m[1]==="連擊條件"?"接在後面":"條件"}</span>${kw(m[2])}`,pills:[]});continue}
     if((m=l.match(/^追加效果：(.+)$/))){
       const n=m[1].trim();
@@ -99,7 +100,7 @@ function comboButtons(j){
 function chainHTML(j,p){
   const M=byName(j);
   return `<div class="chain">${p.map((n,i)=>{const a=M[n];const t=i?(j.edges.find(e=>e[0]===p[i-1]&&e[1]===n)||[])[2]:"";
-    return `${i?`<span class="arr" title="${t}">${t==="連擊"?"→":"⇢"}</span>`:""}<a class="cn${a&&a.nh?" cn--auto":""}" href="#sk-${j.id}-${esc(n)}">${a?skIcon(a,28):""}<span>${esc(n)}</span></a>`}).join("")}</div>`;
+    return `${i?`<span class="arr" title="${t}">${t==="連擊"?"→":"⇢"}</span>`:""}<a class="cn${a&&a.nh?" cn--auto":""}" href="#sk-${j.id}-${esc(n)}" data-tip="${j.id}|${esc(n)}">${a?skIcon(a,28):""}<span>${esc(n)}</span></a>`}).join("")}</div>`;
 }
 
 /* ---------- 技能卡 ---------- */
@@ -148,7 +149,7 @@ function starter(j){
   const combo=chains(j,true);
   const other=chains(j,false);
   const pick=(f,arr=j.action)=>arr.filter(a=>!a.nh&&a.f.some(c=>f.includes(c)));
-  const chips=l=>l.map(a=>`<a class="cn" href="#sk-${j.id}-${esc(a.n)}">${skIcon(a,28)}<span>${esc(a.n)}</span></a>`).join("");
+  const chips=l=>l.map(a=>`<a class="cn" href="#sk-${j.id}-${esc(a.n)}" data-tip="${j.id}|${esc(a.n)}">${skIcon(a,28)}<span>${esc(a.n)}</span></a>`).join("");
   const save=pick(["無敵","減傷","防護罩"]);
   const heal=pick(["回復"]).filter(a=>!save.includes(a)&&/恢復(自身|目標|隊員)|恢復力：/.test(a.d)&&!/對目標發動/.test(a.d.split("\n")[0]));
   const cc=pick(["控制"]);
@@ -223,12 +224,12 @@ const PHASE_CLASS={"控制":"cc","易傷":"up","增傷":"up","輸出":"aoe","收
 function burstHTML(j){
   const {steps,role,lb}=burstPlan(j);
   if(!steps.length)return "";
-  const row=(a,i,phase,text,note)=>`<li><span class="no">${i}</span>${skIcon(a,40)}<div><div class="bh"><span class="fn fn--${PHASE_CLASS[phase]||"aoe"}" aria-pressed="true">${phase}</span><a href="#sk-${j.id}-${esc(a.n)}"><b>${esc(a.n)}</b></a></div><p>${esc(text||"")}</p>${note?`<p class="note">${esc(note)}</p>`:""}</div></li>`;
+  const row=(a,i,phase,text,note)=>`<li><span class="no">${i}</span><span data-tip="${j.id}|${esc(a.n)}">${skIcon(a,40)}</span><div><div class="bh"><span class="fn fn--${PHASE_CLASS[phase]||"aoe"}" aria-pressed="true">${phase}</span><a href="#sk-${j.id}-${esc(a.n)}" data-tip="${j.id}|${esc(a.n)}"><b>${esc(a.n)}</b></a></div><p>${esc(text||"")}</p>${note?`<p class="note">${esc(note)}</p>`:""}</div></li>`;
   let i=0;
   return `<section class="burst"><h3>爆發連招（參考）</h3>
   <p class="warn">依技能說明自動推算的順序：<b>先控制 → 讓敵人易傷 → 開增傷 → 用威力最高的招式輸出 → 斬殺收尾</b>。沒有經過實戰驗證，也沒算冷卻和距離，實際打的時候要看狀況調整。</p>
   <ol>${steps.map(s=>row(s.a,++i,s.phase,s.text,s.note)).join("")}</ol>
-  ${lb.length?`<p class="extra"><b>極限槽滿了的話</b>：${lb.map(a=>`<a href="#sk-${j.id}-${esc(a.n)}">${esc(a.n)}</a>（${esc(explain(a,"cc")||"極限技")}）`).join("、")}</p>`:""}
+  ${lb.length?`<p class="extra"><b>極限槽滿了的話</b>：${lb.map(a=>`<a href="#sk-${j.id}-${esc(a.n)}" data-tip="${j.id}|${esc(a.n)}">${esc(a.n)}</a>（${esc(explain(a,"cc")||"極限技")}）`).join("、")}</p>`:""}
   ${role.length?`<p class="extra"><b>紛爭前線有帶 PvP 職能技能的話</b>，可以在第 1 步之後加上：${role.map(a=>`${esc(a.n)}（${esc(explain(a,"debuff"))}）`).join("、")}</p>`:""}
   </section>`;
 }
@@ -277,4 +278,34 @@ document.addEventListener("click",e=>{
   saveState();render();goTop();
 });
 $("q").addEventListener("input",e=>{q=e.target.value.trim();render()});
+
+/* ---------- 浮動說明視窗 ---------- */
+const tipEl=document.createElement("div");tipEl.className="pop";tipEl.setAttribute("role","tooltip");tipEl.hidden=true;document.body.appendChild(tipEl);
+let tipFor=null,tipAt=0;
+function tipHTML(el){
+  if(el.dataset.st){
+    const n=el.dataset.st,v=DATA.status[n];if(!v)return "";
+    return `<div class="pop__h">${stIcon(n,true)}<div><b class="${isBad(n)?"bad":"good"}">${esc(n)}</b><div class="meta"><span>${isBad(n)?"減益":"增益"}</span></div></div></div><p class="pop__s">${esc(v[2])}</p>`;
+  }
+  const [jid,name]=el.dataset.tip.split("|");
+  const j=DATA.jobs.find(x=>x.id===jid);if(!j)return "";
+  const a=byName(j)[name];if(!a)return "";
+  return `<div class="pop__h">${skIcon(a,40)}<div><b>${esc(a.n)}</b><div class="meta">${metaHTML(a)}</div></div></div>${a.f.length?`<div class="fns">${a.f.map(c=>`<span class="fn fn--${FUNC_CLASS[c]}">${c}</span>`).join("")}</div>`:""}<ul class="desc">${fmtDesc(a)}</ul>`;
+}
+function showTip(el){
+  const h=tipHTML(el);if(!h)return;
+  tipFor=el;tipAt=Date.now();tipEl.innerHTML=h;tipEl.hidden=false;
+  const r=el.getBoundingClientRect(),w=tipEl.offsetWidth,ht=tipEl.offsetHeight;
+  let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+8;
+  if(y+ht>innerHeight-8&&r.top-ht-8>8)y=r.top-ht-8;
+  tipEl.style.left=x+"px";tipEl.style.top=Math.max(8,y)+"px";
+}
+function hideTip(){tipFor=null;tipEl.hidden=true}
+const canHover=matchMedia("(hover:hover)").matches;
+document.addEventListener("pointerover",e=>{if(!canHover)return;const el=e.target.closest("[data-tip],[data-st]");if(el&&el!==tipFor)showTip(el);else if(!el&&!e.target.closest(".pop"))hideTip()});
+document.addEventListener("focusin",e=>{const el=e.target.closest("[data-tip],[data-st]");el?showTip(el):hideTip()});
+document.addEventListener("scroll",()=>{if(Date.now()-tipAt>400)hideTip()},{passive:true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
+// 手機：點狀態圖示顯示說明，點其他地方關閉
+document.addEventListener("click",e=>{if(canHover)return;const st=e.target.closest("[data-st]");if(st){showTip(st);e.stopPropagation()}else if(!e.target.closest(".pop"))hideTip()},true);
 render();

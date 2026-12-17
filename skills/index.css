@@ -170,3 +170,14 @@ mark{background:color-mix(in srgb,var(--inv) 35%,transparent);color:inherit;bord
 .burst .extra{font-size:14px;margin:12px 0 0;padding:10px 12px;background:var(--card);border-radius:10px}
 @media(max-width:640px){.burst{padding:12px}.burst li{padding:8px}}
 .tag--combo{background:color-mix(in srgb,var(--def) 12%,transparent);color:var(--def);border:1px solid color-mix(in srgb,var(--def) 50%,transparent)}
+/* 浮動說明視窗 */
+.pop{position:fixed;z-index:50;width:min(380px,calc(100vw - 16px));max-height:70vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgb(0 0 0/.18);pointer-events:none}
+.pop__h{display:flex;gap:10px;align-items:center}
+.pop__h b{font-size:16px;display:block;margin-bottom:4px}
+.pop__h b.good{color:var(--good)}.pop__h b.bad{color:var(--bad)}
+.pop .fns{margin-top:8px}
+.pop .fn{min-height:22px;font-size:11.5px;padding:0 8px}
+.pop .desc{margin-top:8px;padding-top:8px;font-size:13.5px}
+.pop__s{margin:8px 0 0;font-size:14px}
+[data-tip],[data-st]{cursor:help}
+a[data-tip]{cursor:pointer}
