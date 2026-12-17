@@ -203,3 +203,8 @@ a[data-tip]{cursor:pointer}
 .chg__p i{font-style:normal;color:var(--move)}
 .chg .ski{width:22px;height:22px;border-radius:5px}
 @media(max-width:640px){.rcf__leg{margin-left:0;width:100%}}
+/* 搭配（需要對方／自己帶某狀態） */
+.desc .syn{background:color-mix(in srgb,var(--team) 9%,transparent);border-left:3px solid var(--team);border-radius:6px;padding:6px 10px;font-weight:700}
+.sts--syn{align-items:center;padding:6px 8px;border:1.5px dashed color-mix(in srgb,var(--team) 55%,var(--line));border-radius:10px}
+.sts--syn .lab{color:var(--team);border-color:var(--team)}
+.skh>.rc,.pop__h .rc{align-self:flex-start;width:max-content;margin:3px 0 0}
