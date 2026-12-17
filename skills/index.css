@@ -1,5 +1,5 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1318);--ink:light-dark(#15181d,#e9edf2);--mute:light-dark(#5d6672,#9aa4b0);--line:light-dark(#e3e6ea,#2a313b);--card:light-dark(#f5f6f8,#171d24);--red:#c8102e;--gold:light-dark(#a06a00,#e2b04a);
---tank:#2f6fd0;--healer:#2f9a5a;--melee:#c23b3b;--ranged:#c27a1e;--caster:#8a4fc4}
+--tank:#2f6fd0;--healer:#2f9a5a;--melee:#c23b3b;--ranged:#c27a1e;--caster:#8a4fc4;--good:light-dark(#1f7a4a,#5cc98c);--bad:light-dark(#b3261e,#ff7a6e)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.15;margin:0}
@@ -44,3 +44,19 @@ button{cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(min-width:821px){.picker{position:sticky;top:0;z-index:5}.jobs{flex-wrap:wrap}}
 @media(max-width:820px){.job{scroll-margin-top:10px}}
+.sts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:2px 8px 2px 3px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.st img{width:18px;height:24px}
+.st--good{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.st--bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.stwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.stwrap{grid-template-columns:minmax(0,1fr)}}
+.stg{background:var(--card);border-radius:12px;padding:12px 14px}
+.stg h4{margin:0 0 8px;font-size:15px}
+.stg ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.stg li{display:flex;gap:10px;align-items:flex-start}
+.stg li img{flex:none;width:24px;height:32px}
+.stg li b{display:block;font-size:15px}
+.stg li span{font-size:13px;color:var(--mute)}
+.stg li.st-good b{color:var(--good)}
+.stg li.st-bad b{color:var(--bad)}
