@@ -17,10 +17,31 @@
   <p>繁中版 7.3・各職業 PvP 專用技能、極限技、PvP 專用職能技能與共通技能。資料整理自<a href="https://www.ffxiv.com.tw/web/intro/guide/battle/warrior/" target="_blank" rel="noopener noreferrer">繁中版官方職業指南</a>（官網標示 2026/11/17 更新），實際數值以遊戲內為準。狀態圖示與狀態說明取自遊戲資料（繁中版資料表），依技能說明裡提到的狀態名稱自動對應，少數可能漏掉或多抓。</p>
 </header>
 
-<div class="wrap picker">
+<details class="wrap guide">
+  <summary>第一次來？先看這裡（1 分鐘）</summary>
+  <div class="guide__body">
+    <ol>
+      <li><b>先選職業</b>：上面選一個職業，最上方會出現「新手上手」，照著 1～6 點做就能開打。</li>
+      <li><b>一顆按鈕多招</b>：PvP 的基本連擊都在同一顆按鈕上，按完會自動變下一招。標著 <span class="tag tag--auto">⟳ 不能放快捷列</span> 的技能不用自己放，它會從別的按鈕變出來。</li>
+      <li><b>用完會變招</b>：<span class="tag tag--to">用完會變成 …</span> 表示按完這招，同一顆按鈕會變成另一招，記得再按一次。</li>
+      <li><b>用功能找技能</b>：點「功能」列的按鈕，例如「無敵」，會列出所有有無敵的職業、技能和它附加的狀態。</li>
+      <li><b>文字顏色</b>：<em class="kw kw--inv">無敵</em>、<em class="kw kw--def">減傷</em>、<em class="kw kw--shield">防護罩</em>、<em class="kw kw--heal">回復</em>、<em class="kw kw--up">增傷／加速</em>、<em class="kw kw--cc">控制／削弱</em>。綠框狀態是增益，紅框是減益。</li>
+      <li><b>每個職業都有的共通技能</b>：被打到快死先按「防禦」（傷害減輕 90%，4 秒）；被眩暈、束縛時按「淨化」；HP 不夠就按「自癒」（用 MP 回血）；脫離戰鬥時可用「軍用聖靈藥」補滿 HP 和 MP（詠唱中被打會中斷）。</li>
+    </ol>
+  </div>
+</details>
+
+<section class="wrap picker" id="picker" aria-label="選擇職業">
   <div class="roles" id="roles" role="group" aria-label="篩選職能"></div>
-  <div class="jobs" id="jobs" role="group" aria-label="選擇職業"></div>
-  <label class="search">搜尋技能名稱或效果<input type="search" id="q" placeholder="例如：眩暈、防護罩、淨化" autocomplete="off"></label>
+  <div class="jobs" id="jobs"></div>
+</section>
+
+<div class="bar" id="bar">
+  <div class="wrap bar__in">
+    <div id="cur"></div>
+    <div class="funcs"><span>功能</span><div id="funcs" role="group" aria-label="依功能篩選"></div></div>
+    <label class="search"><span class="vh">搜尋技能</span><input type="search" id="q" placeholder="搜尋技能、狀態或效果，例如：眩暈" autocomplete="off"></label>
+  </div>
 </div>
 
 <main class="wrap" id="main"></main>
