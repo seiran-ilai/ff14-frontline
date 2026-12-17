@@ -393,6 +393,7 @@ document.addEventListener("click",e=>{
 $("q").addEventListener("input",e=>{q=e.target.value.trim();render()});
 
 /* ---------- 浮動說明視窗 ---------- */
+const canHover=matchMedia("(hover:hover)").matches;
 const tipEl=document.createElement("div");tipEl.className="pop";tipEl.setAttribute("role","tooltip");tipEl.hidden=true;document.body.appendChild(tipEl);
 let tipFor=null,tipAt=0;
 function tipHTML(el){
@@ -400,25 +401,33 @@ function tipHTML(el){
     const n=el.dataset.st,v=DATA.status[n];if(!v)return "";
     return `<div class="pop__h">${stIcon(n,true)}<div><b class="${isBad(n)?"bad":"good"}">${esc(n)}</b><div class="meta"><span>${isBad(n)?"減益":"增益"}</span></div></div></div><p class="pop__s">${esc(v[2])}</p>`;
   }
-  const [jid,name]=el.dataset.tip.split("|");
+  const [jid,name]=tipKey(el).split("|");
   const j=DATA.jobs.find(x=>x.id===jid);if(!j)return "";
   const a=byName(j)[name];if(!a)return "";
   return `<div class="pop__h">${skIcon(a,40)}<div><b>${esc(a.n)}</b>${reachTag(reach(a))}<div class="meta">${metaHTML(a)}</div></div></div>${a.f.length?`<div class="fns">${a.f.map(c=>`<span class="fn fn--${FUNC_CLASS[c]}">${c}</span>`).join("")}</div>`:""}<ul class="desc">${fmtDesc(a)}</ul>${changesHTML(a,j)}`;
 }
+const TIP_SEL='[data-tip],[data-st],a[href^="#sk-"]';
+function tipKey(el){if(el.dataset.tip)return el.dataset.tip;const m=decodeURIComponent(el.getAttribute("href")||"").match(/^#sk-([a-z]+)-(.+)$/);return m?m[1]+"|"+m[2]:""}
 function showTip(el){
   const h=tipHTML(el);if(!h)return;
-  tipFor=el;tipAt=Date.now();tipEl.innerHTML=h;tipEl.hidden=false;
+  tipFor=el;tipAt=Date.now();tipEl.hidden=false;
+  if(!canHover){tipEl.className="pop pop--sheet";tipEl.innerHTML=`<button type="button" class="pop__x" aria-label="關閉">×</button>`+h;tipEl.scrollTop=0;return}
+  tipEl.className="pop";tipEl.innerHTML=h;
   const r=el.getBoundingClientRect(),w=tipEl.offsetWidth,ht=tipEl.offsetHeight;
   let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+8;
   if(y+ht>innerHeight-8&&r.top-ht-8>8)y=r.top-ht-8;
   tipEl.style.left=x+"px";tipEl.style.top=Math.max(8,y)+"px";
 }
 function hideTip(){tipFor=null;tipEl.hidden=true}
-const canHover=matchMedia("(hover:hover)").matches;
-document.addEventListener("pointerover",e=>{if(!canHover)return;const el=e.target.closest("[data-tip],[data-st]");if(el&&el!==tipFor)showTip(el);else if(!el&&!e.target.closest(".pop"))hideTip()});
-document.addEventListener("focusin",e=>{const el=e.target.closest("[data-tip],[data-st]");el?showTip(el):hideTip()});
-document.addEventListener("scroll",()=>{if(Date.now()-tipAt>400)hideTip()},{passive:true});
+document.addEventListener("pointerover",e=>{if(!canHover)return;const el=e.target.closest(TIP_SEL);if(el&&el!==tipFor)showTip(el);else if(!el&&!e.target.closest(".pop"))hideTip()});
+document.addEventListener("focusin",e=>{if(!canHover)return;const el=e.target.closest(TIP_SEL);el?showTip(el):hideTip()});
+document.addEventListener("scroll",()=>{if(canHover&&Date.now()-tipAt>400)hideTip()},{passive:true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
-// 手機：點狀態圖示顯示說明，點其他地方關閉
-document.addEventListener("click",e=>{if(canHover)return;const st=e.target.closest("[data-st]");if(st){showTip(st);e.stopPropagation()}else if(!e.target.closest(".pop"))hideTip()},true);
+// 點技能／狀態：不跳到頁面上的技能卡，直接顯示完整說明（手機是底部彈出視窗）
+document.addEventListener("click",e=>{
+  if(e.target.closest(".pop__x")){hideTip();return}
+  const el=e.target.closest(TIP_SEL);
+  if(el){if(el.tagName==="A")e.preventDefault();if(el.closest(".fn,[data-f]"))return;e.stopPropagation();showTip(el);return}
+  if(!canHover&&!e.target.closest(".pop"))hideTip();
+},true);
 render();

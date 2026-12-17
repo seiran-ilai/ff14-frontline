@@ -208,3 +208,9 @@ a[data-tip]{cursor:pointer}
 .sts--syn{align-items:center;padding:6px 8px;border:1.5px dashed color-mix(in srgb,var(--team) 55%,var(--line));border-radius:10px}
 .sts--syn .lab{color:var(--team);border-color:var(--team)}
 .skh>.rc,.pop__h .rc{align-self:flex-start;width:max-content;margin:3px 0 0}
+/* 手機：底部彈出的技能說明 */
+.pop.pop--sheet{left:0!important;right:0;top:auto!important;bottom:0;width:100%;max-height:68vh;border-radius:18px 18px 0 0;border-bottom:0;pointer-events:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgb(0 0 0/.25);overscroll-behavior:contain}
+.pop__x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:22px;line-height:1;z-index:1}
+.pop--sheet .pop__h{padding-right:44px}
+.burst li>span[data-tip]{flex:none}
+.pop__h{align-items:flex-start}
