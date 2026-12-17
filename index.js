@@ -57,7 +57,7 @@ function tick(){
   const now=Date.now(),cur=curDay(),m=mapOf(cur);
   $('hero').style.setProperty('--now',m.c);
   document.title=`${m.mode}・${m.name}｜紛爭前線輪替`;
-  $('nowName').textContent=m.name;$('nowMode').textContent=m.mode;$('nowDesc').textContent=m.desc;
+  {const b=$('nowMap');b.dataset.map=MAPS.indexOf(m);b.querySelector('img').src=`maps/${MAPS.indexOf(m)}.webp`;}$('nowName').textContent=m.name;$('nowMode').textContent=m.mode;$('nowDesc').textContent=m.desc;
   const left=Math.max(0,(cur+1)*DAY-TZ-H-now),p=n=>String(n).padStart(2,'0');
   $('count').textContent=`${p(Math.floor(left/H))}:${p(Math.floor(left%H/6e4))}:${p(Math.floor(left%6e4/1e3))}`;
   const nx=mapOf(cur+1);
@@ -95,6 +95,7 @@ const achHTML=a=>`<div class="ach" data-a="${a.id}">
 </div>`;
 $('cards').innerHTML=MAPS.map((m,i)=>{const list=ACH.filter(a=>a.map===i);
   return `<article class="mc" style="--c:${m.c}"><header><h3>${m.mode}・${m.name}</h3><span id="h-${i}"></span></header><div class="body">
+  <button type="button" class="mapthumb" data-map="${i}" aria-label="放大${m.name}小地圖"><img src="maps/${i}.webp" alt="${m.name}小地圖" loading="lazy"><span>點一下放大</span></button>
   ${list.length?list.map(achHTML).join(''):'<p class="none">這張圖沒有地圖限定的勝場成就，打這張圖的勝場會算進下方的一般成就。</p>'}
   <label class="nl">我的筆記<textarea id="n-${i}" maxlength="3000" placeholder="例如：開場先往哪裡走、適合帶的職業、要注意的時間點"></textarea></label>
   </div></article>`}).join('');
@@ -200,4 +201,9 @@ const start=d=>{if(d&&d.S){merge(d.S);fixGc();dirty=!!d.dirty}fill();tick();setI
 start(null);
 
 syncTxt('進度和筆記存在這個瀏覽器');
+// 小地圖放大
+document.addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;const i=+b.dataset.map,m=MAPS[i];
+  $('mapboxT').textContent=`${m.mode}・${m.name}`;$('mapboxI').src=`maps/${i}.webp`;$('mapboxI').alt=m.name+'小地圖';$('mapbox').showModal()});
+$('mapboxX').addEventListener('click',()=>$('mapbox').close());
+$('mapbox').addEventListener('click',e=>{if(e.target===$('mapbox'))$('mapbox').close()});
 }

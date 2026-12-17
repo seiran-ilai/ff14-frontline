@@ -7,7 +7,7 @@
 <meta name="description" content="FF14 紛爭前線地圖輪替日曆：目前地圖、換圖倒數、月曆、地圖成就進度與筆記、PvP 系列賽每天要打幾場計算。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="index.css">
+<link rel="stylesheet" href="index.css?v=202612170908">
 </head>
 <body>
 
@@ -30,6 +30,7 @@
       <h2 id="nowName"></h2>
       <div class="mode" id="nowMode"></div>
       <p class="desc" id="nowDesc"></p>
+      <button type="button" class="mapbtn" id="nowMap" data-map="0"><img alt="" width="56" height="56"><span>看小地圖</span></button>
     </div>
     <div class="clock">
       <small>距離換圖</small>
@@ -97,6 +98,11 @@
 
 <footer class="wrap" id="foot">進度和筆記只存在你目前使用的瀏覽器裡，不會上傳到任何地方；換瀏覽器、換裝置或清除瀏覽器資料後會看不到。</footer>
 
-<script src="index.js"></script>
+<dialog class="mapbox" id="mapbox" aria-label="小地圖">
+  <div class="mapbox__h"><b id="mapboxT"></b><button type="button" id="mapboxX" aria-label="關閉">×</button></div>
+  <img id="mapboxI" alt="">
+  <p class="mapbox__n">遊戲內地圖原圖（地名為遊戲字體英文），資料取自遊戲資料（經 XIVAPI），著作權屬於 SQUARE ENIX。</p>
+</dialog>
+<script src="index.js?v=202612170908"></script>
 </body>
 </html>
