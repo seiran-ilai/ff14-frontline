@@ -87,6 +87,15 @@ function chains(j,comboOnly){
   roots.forEach(r=>walk(r,[r]));
   return paths.filter((p,i)=>!paths.some((o,k)=>k!==i&&o.length>p.length&&o.join(">").includes(p.join(">"))));
 }
+// PvP 基本連擊合併成一顆「最後一招＋連擊」的按鈕，例如「王權劍連擊」
+function comboButtons(j){
+  if(j._cb)return j._cb;
+  const map={};
+  const M=byName(j);
+  // 只有第一招本身不能放快捷列的連擊，才是合併成「○○連擊」的按鈕
+  chains(j,true).forEach(p=>{if(!(M[p[0]]&&M[p[0]].nh))return;const name=p[p.length-1]+"連擊";p.forEach(n=>{map[n]=map[n]||name})});
+  return j._cb=map;
+}
 function chainHTML(j,p){
   const M=byName(j);
   return `<div class="chain">${p.map((n,i)=>{const a=M[n];const t=i?(j.edges.find(e=>e[0]===p[i-1]&&e[1]===n)||[])[2]:"";
@@ -104,7 +113,9 @@ function card(a,j,lb){
     const {out,inc}=graph(j);
     const from=(inc[a.n]||[]).map(([p,t])=>`<a href="#sk-${j.id}-${esc(p)}">${esc(p)}</a>`);
     const to=(out[a.n]||[]).map(([b,t])=>`<a href="#sk-${j.id}-${esc(b)}">${esc(b)}</a>`);
-    if(a.nh)flow+=`<span class="tag tag--auto" title="這招不能放到快捷列，用了前一招之後，原本的按鈕會自動變成這招">⟳ 不能放快捷列${from.length?`・由 ${from.join("／")} 變來`:""}</span>`;
+    const cb=comboButtons(j)[a.n];
+    if(a.nh&&cb)flow+=`<span class="tag tag--combo" title="基本連擊的三招合併成一顆按鈕，快捷列放「${esc(cb)}」就好">▣ 在「${esc(cb)}」按鈕裡${from.length?`・接在 ${from.join("／")} 後面`:"・連擊第一招"}</span>`;
+    else if(a.nh)flow+=`<span class="tag tag--auto" title="這招不能放到快捷列，用了前一招之後，原本的按鈕會自動變成這招">⟳ 不能放快捷列${from.length?`・由 ${from.join("／")} 變來`:""}</span>`;
     else if(from.length)flow+=`<span class="tag tag--from">接在 ${from.join("／")} 後面</span>`;
     if(to.length)flow+=`<span class="tag tag--to">用完會變成 ${to.join("／")}</span>`;
   }
@@ -144,7 +155,7 @@ function starter(j){
   const step=(n,t,h)=>h?`<li><span class="no">${n}</span><div><b>${t}</b>${h}</div></li>`:"";
   let i=0;
   return `<section class="starter"><h3>新手上手</h3><ol>
-    ${step(++i,"基本連擊：一直按第一顆按鈕就好",combo.length?`<p>這幾招放在<strong>同一顆按鈕</strong>，按一下之後按鈕會自動變成下一招（虛線框的那幾招不用、也不能放快捷列）。</p>${combo.map(p=>chainHTML(j,p)).join("")}`:"")}
+    ${step(++i,"基本連擊：一直按同一顆按鈕就好",combo.length?`${combo.map(p=>{const cb=comboButtons(j)[p[0]];return `<p>${cb?`快捷列上放<strong>「${esc(cb)}」</strong>這一顆，一直按它就會依序打出下面這幾招（這幾招本身不能單獨放）：`:`快捷列上放<strong>「${esc(p[0])}」</strong>，按完後同一顆按鈕會依序變成下面這幾招：`}</p>${chainHTML(j,p)}`}).join("")}`:"")}
     ${step(++i,"技能變化：用完會變成另一招",other.length?`<p>用了左邊那招，同一顆按鈕在一段時間內會變成右邊那招，記得再按一次。</p>${other.map(p=>chainHTML(j,p)).join("")}`:"")}
     ${step(++i,"保命技：被集火時先按",save.length?`<div class="chips">${chips(save)}</div><p class="tip">不夠的話再按共通技能「防禦」（受到的傷害減輕 90%，4 秒）。</p>`:`<p class="tip">這個職業沒有專用的減傷技能，被集火時按共通技能「防禦」（受到的傷害減輕 90%，4 秒）。</p>`)}
     ${step(++i,"回復技",heal.length?`<div class="chips">${chips(heal)}</div>`:"")}
