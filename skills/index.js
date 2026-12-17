@@ -195,10 +195,10 @@ function burstPlan(j){
   const hot=[...j.action].filter(a=>!a.nh);
   // 只接「這招用完就會變成」的下一招（三印自在這類要先開狀態的不算）
   const followers=a=>j.edges.filter(e=>e[0]===a.n&&e[2]!=="連擊").map(e=>M[e[1]]).filter(f=>f&&(a.d.includes(`發動後變為${f.n}`)||a.d.includes(`${f.n}預備`)));
-  function add(a,phase,kind,note){
+  function add(a,phase,kind,note,opt){
     if(!a||used.has(a.n))return;used.add(a.n);
-    steps.push({a,phase,text:explain(a,kind),note});
-    followers(a).forEach(f=>{
+    steps.push({a,phase,text:explain(a,kind),note,opt});
+    followers(a).filter(f=>potency(f)>0||f.f.includes("控制")||f.f.includes("易傷")).forEach(f=>{
       const m=a.d.match(new RegExp("([^，。\\n、：]{2,10}?)(?:連擊)?變為"+rx(f.n)));
       const btn=m&&!/該技能|發動後/.test(m[1])?m[1].replace(/^持續時間內，?/,""):"";
       add(f,"接續",kind==="cc"?"atk":kind,btn&&btn!==a.n?`上一招按完後，「${btn}」那顆按鈕會變成這招，接著按`:"上一招按完後，同一顆按鈕會變成這招，接著按");
@@ -209,14 +209,16 @@ function burstPlan(j){
   hot.filter(a=>a.f.includes("控制")&&/眩暈|睡眠|凍結|無法防禦|束縛|加重/.test(a.d)).sort((x,y)=>(/眩暈|無法防禦/.test(y.d))-(/眩暈|無法防禦/.test(x.d))).slice(0,2).forEach(a=>add(a,"控制","cc"));
   // 2. 易傷：讓敵人吃更多傷害
   hot.filter(a=>a.f.includes("易傷")).forEach(a=>add(a,"易傷","debuff"));
+  j.role_actions.filter(a=>a.f.includes("易傷")).forEach(a=>add(a,"易傷","debuff","PvP 職能技能：要先在職能技能裡另外選擇這招才會有，只能在紛爭前線、烈羽爭鋒使用",true));
   // 3. 增傷：先開自己的增傷
   hot.filter(a=>a.f.includes("增傷")).forEach(a=>add(a,"增傷","buff"));
+  j.role_actions.filter(a=>a.f.includes("增傷")&&!used.has(a.n)).forEach(a=>add(a,"增傷","buff","PvP 職能技能：要先在職能技能裡另外選擇這招才會有，只能在紛爭前線、烈羽爭鋒使用",true));
   // 4. 輸出：威力由高到低
   hot.filter(a=>isAtk(a)&&!a.f.includes("斬殺")).sort((x,y)=>potency(y)-potency(x)).slice(0,3).forEach(a=>add(a,"輸出","atk"));
   // 5. 收尾：斬殺
   [...hot,...j.lb].filter(a=>a.f.includes("斬殺")).forEach(a=>add(a,"收尾","atk"));
   // 6. PvP 職能技能（有帶才有）
-  const role=j.role_actions.filter(a=>a.f.includes("易傷")||a.f.includes("增傷"));
+  const role=[];
   const lb=j.lb.filter(a=>!a.nh&&!used.has(a.n));
   return {steps,role,lb};
 }
@@ -224,11 +226,11 @@ const PHASE_CLASS={"控制":"cc","易傷":"up","增傷":"up","輸出":"aoe","收
 function burstHTML(j){
   const {steps,role,lb}=burstPlan(j);
   if(!steps.length)return "";
-  const row=(a,i,phase,text,note)=>`<li><span class="no">${i}</span><span data-tip="${j.id}|${esc(a.n)}">${skIcon(a,40)}</span><div><div class="bh"><span class="fn fn--${PHASE_CLASS[phase]||"aoe"}" aria-pressed="true">${phase}</span><a href="#sk-${j.id}-${esc(a.n)}" data-tip="${j.id}|${esc(a.n)}"><b>${esc(a.n)}</b></a></div><p>${esc(text||"")}</p>${note?`<p class="note">${esc(note)}</p>`:""}</div></li>`;
+  const row=(a,i,phase,text,note,opt)=>`<li${opt?' class="opt"':""}><span class="no">${i}</span><span data-tip="${j.id}|${esc(a.n)}">${skIcon(a,40)}</span><div><div class="bh"><span class="fn fn--${PHASE_CLASS[phase]||"aoe"}" aria-pressed="true">${phase}</span><a href="#sk-${j.id}-${esc(a.n)}" data-tip="${j.id}|${esc(a.n)}"><b>${esc(a.n)}</b></a>${opt?'<span class="opt__tag">需額外選擇</span>':""}</div><p>${esc(text||"")}</p>${note?`<p class="note">${esc(note)}</p>`:""}</div></li>`;
   let i=0;
   return `<section class="burst"><h3>爆發連招（參考）</h3>
   <p class="warn">依技能說明自動推算的順序：<b>先控制 → 讓敵人易傷 → 開增傷 → 用威力最高的招式輸出 → 斬殺收尾</b>。沒有經過實戰驗證，也沒算冷卻和距離，實際打的時候要看狀況調整。</p>
-  <ol>${steps.map(s=>row(s.a,++i,s.phase,s.text,s.note)).join("")}</ol>
+  <ol>${steps.map(s=>row(s.a,++i,s.phase,s.text,s.note,s.opt)).join("")}</ol>
   ${lb.length?`<p class="extra"><b>極限槽滿了的話</b>：${lb.map(a=>`<a href="#sk-${j.id}-${esc(a.n)}" data-tip="${j.id}|${esc(a.n)}">${esc(a.n)}</a>（${esc(explain(a,"cc")||"極限技")}）`).join("、")}</p>`:""}
   ${role.length?`<p class="extra"><b>紛爭前線有帶 PvP 職能技能的話</b>，可以在第 1 步之後加上：${role.map(a=>`${esc(a.n)}（${esc(explain(a,"debuff"))}）`).join("、")}</p>`:""}
   </section>`;
